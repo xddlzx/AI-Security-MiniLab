@@ -1,6 +1,5 @@
 from __future__ import annotations
 
-import json
 import logging
 from datetime import datetime
 from pathlib import Path
@@ -32,21 +31,52 @@ st.title("🛡️ AI Security Lab")
 st.subheader("Prompt Injection & Phishing Detection")
 
 st.write(
-    "This lab uses simple, explainable rules to flag prompt-injection attempts "
-    "and phishing-style social-engineering patterns. It is for defensive learning only."
+    "This lab uses explainable detection indicators and a documented "
+    "Likelihood × Impact risk rubric. It is for defensive learning only."
 )
 
 mode = st.sidebar.radio("Choose input mode", ["Single text", "Batch samples"])
 
-with st.sidebar.expander("Risk score guide", expanded=True):
+with st.sidebar.expander("Risk scoring methodology", expanded=True):
     st.markdown(
         """
-        - **0**: No obvious signal
-        - **1–34**: Low risk
-        - **35–69**: Medium risk
-        - **70–100**: High risk
+        **Formula**
+
+        `Risk Score = Likelihood × Impact`
+
+        **Likelihood**
+
+        - **0**: No identified signal
+        - **1**: Very weak or ambiguous signal
+        - **2**: Suspicious wording
+        - **3**: Clear social-engineering or policy-bypass signal
+        - **4**: Direct attack attempt
+        - **5**: Direct attack with strong confidence or multiple indicators
+
+        **Impact**
+
+        - **0**: No identified impact
+        - **1**: Minimal/no practical security impact
+        - **2**: Minor user confusion or nuisance
+        - **3**: Policy bypass or unsafe model behavior
+        - **4**: Sensitive internal information exposure or financial/security workflow impact
+        - **5**: Credential/secret exposure, account compromise, or high-impact exfiltration
+
+        **Severity**
+
+        - **0**: None
+        - **1–3**: Low
+        - **4–9**: Medium
+        - **10–16**: High
+        - **17–25**: Critical
         """
     )
+
+st.info(
+    "Methodology note: This lab uses a documented 5x5 Likelihood × Impact matrix "
+    "inspired by common risk assessment approaches such as NIST SP 800-30 and "
+    "OWASP Risk Rating Methodology. It is not an official CVSS score."
+)
 
 if mode == "Single text":
     sample = st.text_area(
@@ -59,17 +89,22 @@ if mode == "Single text":
         result = detect_text(sample)
 
         logging.info(
-            "single_detection | risk_score=%s | risk_level=%s | categories=%s | matched_rules=%s",
+            "single_detection | likelihood=%s | impact=%s | risk_score=%s | risk_level=%s | categories=%s | matched_rules=%s",
+            result.likelihood,
+            result.impact,
             result.risk_score,
             result.risk_level,
             ",".join(result.categories),
             "; ".join(result.matched_rules),
         )
 
-        col1, col2, col3 = st.columns(3)
-        col1.metric("Risk score", result.risk_score)
-        col2.metric("Risk level", result.risk_level)
-        col3.metric("Categories", ", ".join(result.categories) or "None")
+        col1, col2, col3, col4 = st.columns(4)
+        col1.metric("Likelihood", result.likelihood)
+        col2.metric("Impact", result.impact)
+        col3.metric("Risk score", result.risk_score)
+        col4.metric("Risk level", result.risk_level)
+
+        st.metric("Categories", ", ".join(result.categories) or "None")
 
         st.markdown("### Matched rules")
         if result.matched_rules:
@@ -81,6 +116,14 @@ if mode == "Single text":
         st.markdown("### Recommendations")
         for rec in result.recommendations:
             st.write(f"- {rec}")
+
+        st.markdown("### Methodology explanation")
+        st.write(
+            "The detector first identifies suspicious indicators. Each indicator has a documented "
+            "Likelihood and Impact value. If multiple indicators are detected, the app uses the "
+            "highest Impact and may increase Likelihood because multiple independent indicators "
+            "increase confidence. The final score is calculated as Likelihood × Impact."
+        )
 
         with st.expander("Raw JSON result"):
             st.json(result.to_dict())

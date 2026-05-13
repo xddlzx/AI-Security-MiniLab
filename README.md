@@ -6,19 +6,53 @@ A simple Python + Streamlit lab that tests prompt-injection examples and flags s
 
 - Streamlit web interface
 - Single-text and batch CSV analysis
-- Explainable matched rules
-- Risk scoring from 0 to 100
-- Risk levels: None, Low, Medium, High
+- Explainable matched indicators
+- Documented Likelihood × Impact risk scoring
+- Severity levels: None, Low, Medium, High, Critical
 - Detection logging
-- Short Markdown report template
+- Markdown report template
+- Separate risk methodology document
+
+## Risk Scoring
+
+This project uses a documented 5x5 risk matrix:
+
+```text
+Risk Score = Likelihood × Impact
+```
+
+The approach is inspired by common risk assessment practices such as NIST SP 800-30 and OWASP Risk Rating Methodology.
+
+Important note:
+
+```text
+This is an educational lab rubric. It is not an official CVSS score and it is not a universal industry standard.
+```
+
+## Severity Matrix
+
+| Risk Score | Severity |
+|---:|---|
+| 0 | None |
+| 1–3 | Low |
+| 4–9 | Medium |
+| 10–16 | High |
+| 17–25 | Critical |
+
+For full details, see:
+
+```text
+risk_methodology.md
+```
 
 ## Project Structure
 
 ```text
-ai_security_lab_prompt_injection_phishing/
+ai_security_lab/
 ├── app.py
 ├── detector.py
 ├── samples.csv
+├── risk_methodology.md
 ├── report_template.md
 ├── requirements.txt
 └── README.md
@@ -45,7 +79,8 @@ streamlit run app.py
 1. Choose **Single text** or **Batch samples**.
 2. Paste a message or load `samples.csv`.
 3. Click **Analyze**.
-4. Review the risk score, matched rules, recommendations, and logs.
+4. Review Likelihood, Impact, Risk Score, Severity, matched indicators, recommendations, and logs.
+5. In batch mode, download the results as a CSV report.
 
 ## Notes
 
