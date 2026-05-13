@@ -150,7 +150,7 @@ else:
         if "text" not in df.columns:
             st.error("CSV must include a `text` column.")
         else:
-            st.dataframe(df, use_container_width=True)
+            st.dataframe(df, width="stretch")
 
             if st.button("Analyze batch"):
                 results = analyze_many(df["text"].fillna("").tolist())
@@ -168,7 +168,7 @@ else:
                 )
 
                 st.markdown("### Batch results")
-                st.dataframe(output, use_container_width=True)
+                st.dataframe(output, width="stretch")
 
                 csv = output.to_csv(index=False).encode("utf-8")
                 st.download_button(
